@@ -1188,3 +1188,4 @@ html.kb .tot{visibility:hidden}
 .pgh h1{font-size:28px;overflow-wrap:anywhere}
 .wr textarea{min-height:72px}
 }
+@media(max-width:374px){.fx.rk>div{grid-template-columns:1fr;gap:2px}}
