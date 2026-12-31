@@ -1,3 +1,22 @@
+(()=>{const NB='\u00a0',WJ='\u2060',len=s=>s.replace(/\u2060/g,'').length,SHORT=/^[«(„"]*([а-яё]{1,2}|для|над|под|при|без|про|или|что|как|где|это|все|всё|изо|обо|ото|чем|нет|or)$/i,NUM=/^[«(≈+−-]*\d([\d\u2060,.–-]*\d)?$/,DASH=/^[—–]$/,HY=/[А-Яа-яЁёA-Za-z\d]+(?:\u2060?-\u2060?[А-Яа-яЁёA-Za-z\d]+)+/g,PH=/(\d)\u2060?(–)\u2060?(?=\d)/g,glue=(s,lim=24,tail=false,open=false)=>{
+ const p=s.split(/([ \n\t\r]+|\u00a0)/);const w=[],j=[];for(let i=0;i<p.length;i+=2){w.push(p[i]);j.push(p[i+1])}
+ const n=w.length;if(n<2)return s;
+ const raw=x=>x.replace(/\u2060/g,''),UN=/^(г|кг|см|шт|мл|₽)$/i;let run=len(w[n-1]);const g=[];
+ for(let i=n-2;i>=0;i--){const a=raw(w[i]),b=raw(w[i+1]);let k=j[i]===NB;
+  if(!a||(!b&&!(i===n-2&&open))){g[i]=k;run=len(w[i]);continue}
+  const sum=len(w[i])+1+run;
+  if(UN.test(a)&&i&&NUM.test(raw(w[i-1])))k=DASH.test(b);
+  else if(NUM.test(a)&&/^[а-яёa-z₽%×]/i.test(b)||DASH.test(b))k=true;
+  else if(SHORT.test(a))k=sum<=lim;
+  g[i]=k;run=k?sum:len(w[i])}
+ // хвост абзаца: слово до пяти букв не остаётся одно
+ if(tail){const a=raw(w[n-2]),b=raw(w[n-1]);let c=len(w[n-2])+1+len(w[n-1]);for(let i=n-3;i>=0&&g[i];i--)c+=len(w[i])+1;
+  if(a&&b&&len(b.replace(/[.,!?…»)]+$/,''))<=5&&!/[.!?…:]$/.test(a)&&c<=20)g[n-2]=true}
+ return w.map((x,i)=>i<n-1?x+(g[i]?NB:j[i]===NB?' ':j[i]):x).join('')},hyph=(s,all)=>s.replace(HY,m=>{const c=m.replace(/\u2060/g,''),q=c.split('-');if(!/[А-яЁёA-z]/.test(c))return m;if(all&&c.length<=17||c.length<=13)return q.join(WJ+'-'+WJ);
+ return q.reduce((r,x,i)=>i?r+(q[i-1].length<=4||x.length<=4?WJ+'-'+WJ:'-')+x:x,'')}),fix=(s,nm,para,tail,open)=>glue(hyph(nm?s:s.replace(/Яндекс Карт/g,'Яндекс'+NB+'Карт'),para).replace(PH,(m,a,b)=>a+WJ+b+WJ),nm?15:24,tail,open);
+const one=n=>{const p=n.parentElement;if(!p||!/[ -]/.test(n.data)||p.closest('script,style,textarea,select,svg,.sr,pre,[contenteditable]'))return;const s=fix(n.data,!!p.closest('.nm,.sz,label,button'),!!p.closest('p,dd,summary')&&!p.closest('h1,h2,h3'),false,false);if(s!==n.data)n.data=s};
+const all=e=>{if(e.nodeType===3)return one(e);if(e.nodeType!==1)return;const w=document.createTreeWalker(e,4);let n;while(n=w.nextNode())one(n)};
+new MutationObserver(a=>{for(const m of a)m.addedNodes.forEach(all)}).observe(document.body,{childList:true,subtree:true})})();
 (()=>{
 const D=document,H=D.documentElement,$=(s,r=D)=>r.querySelector(s),$$=(s,r=D)=>[...r.querySelectorAll(s)];
 const NB='\u00a0',num=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,NB),rub=n=>num(n)+NB+'₽';

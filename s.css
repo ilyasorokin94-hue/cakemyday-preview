@@ -1189,3 +1189,14 @@ html.kb .tot{visibility:hidden}
 .wr textarea{min-height:72px}
 }
 @media(max-width:374px){.fx.rk>div{grid-template-columns:1fr;gap:2px}}
+body{text-wrap:pretty}
+h3,h4,.nm,summary,figcaption,.sz,legend,.oc .t b{text-wrap:balance}
+p,li,dd,dt,small,blockquote,.lead,.sech p{text-wrap:pretty}
+.btn,.tab{text-wrap:balance}
+h1{hyphens:none;-webkit-hyphens:none}
+@media (max-width:374px){h1{hyphens:manual;-webkit-hyphens:manual}}
+@media (max-width:374px){.askp .btn,.hb .btn{padding-inline:16px;font-size:17px}}
+@media (max-width:374px){.tb{font-size:16px}.tb th{font-size:15px}.tb th,.tb td{padding-right:9px}.tb th:last-child,.tb td:last-child{padding-right:0}}
+@media (max-width:374px){.occ{grid-template-columns:repeat(2,minmax(0,1fr))}.oc.nw.big{min-height:0}.oc.nw:not(.big) .t{padding:0 8px 14px 12px}}
+@media (min-width:375px){h1 .nb{white-space:nowrap}}
+.vals p{text-wrap:wrap}
