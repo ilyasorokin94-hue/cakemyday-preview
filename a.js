@@ -31,6 +31,8 @@ const badge=()=>{const n=load(K,[]).length;$$('[data-cart]').forEach(a=>{a.class
 /* разделы каталога на телефоне: лишние за кнопкой «Ещё» */
 $$('[data-all]').forEach(b=>b.onclick=()=>{const r=b.parentNode;r.classList.add('all');const x=$('.x',r);b.remove();if(x)x.focus({preventScroll:true})});
 let tt;const toast=(t,u,l)=>{let e=$('.toast');if(!e){e=D.createElement('div');e.className='toast';e.setAttribute('role','status');D.body.append(e)}e.innerHTML=`<span>${esc(t)}</span>${u?`<a href="${u}">${l}</a>`:''}`;requestAnimationFrame(()=>e.classList.add('on'));clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),6000)};
+/* номер торта всегда впереди названия: по нему торт ищут и называют */
+const NO=o=>o.n?`№${NB}${o.n}`:'',IM=o=>[NO(o),o.name].filter(Boolean).join(' · ');
 const add=o=>{const a=load(K,[]);a.push({id:Date.now(),...o});save(K,a);badge();added(o)};
 badge();addEventListener('storage',badge);addEventListener('pageshow',badge);
 /* шапка и меню */
@@ -86,7 +88,7 @@ const wt=$('#wt');if(wt){const bt=$('#bt'),bc=$('#bc'),wr=$('#nadpis'),cx=487,cy
  /* готовую фразу первый же набор заменяет, свою не трогаем */
  wt.addEventListener('focus',()=>{if(mob.matches&&PH.includes(wt.value))setTimeout(()=>wt.setSelectionRange(0,wt.value.length),30)});
  bc.addEventListener('click',()=>{if(mob.matches)wt.focus()});let sx=0,sy=0;bc.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});bc.addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;if(Math.abs(x)>36&&Math.abs(x)>Math.abs(y)*1.4){halt();turn(x<0?1:-1)}},{passive:true});
- $('#wadd').onclick=()=>add({n:0,name:'Бенто-торт с вашей надписью',img:'/cakemyday-preview/img/x/blanks.webp',w:'400–500 г',text:wt.value.trim()?`надпись «${wt.value.trim().replace(/\s+/g,' ')}»`:'',note:`торт ${cname}, буквы ${lname}`,price:2300,from:1});
+ $('#wadd').onclick=()=>add({n:500,name:'Бенто-торт с вашей надписью',url:'/cakemyday-preview/#nadpis',img:'/cakemyday-preview/img/x/blanks.webp',w:'400–500 г',text:wt.value.trim()?`надпись «${wt.value.trim().replace(/\s+/g,' ')}»`:'',note:`торт ${cname}, буквы ${lname}`,price:2300,from:1});
  /* рисуем, когда подъезжаем к торту: шрифт и расчёт не мешают первому экрану */
  const go=()=>{draw();grow();if(D.fonts&&D.fonts.load)D.fonts.load('700 100px Sh','Привет').then(()=>{for(const k in W)delete W[k];draw();grow()})};
  if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();go()}},{rootMargin:'900px'});io.observe(bc)}else go()}
@@ -110,7 +112,7 @@ const pd=$('#pd');if(pd){const J=JSON.parse($('#pdj').textContent),val=n=>{const
 /* хватает ли времени до праздника: lead — за сколько дней готовят, 0 — срок не назван */
 function hurry(v,lead){if(!v)return'';const n=Math.round((new Date(v)-new Date(today()))/864e5);if(n>=(lead||3))return'';return`${lead?`Обычно готовим за ${['','1 день','2 дня','3 дня','4 дня','5 дней'][lead]||lead+' дней'}`:'Времени мало'}. Напишите нам, сразу скажем, успеваем ли.`.replace(/(\d) /,'$1'+NB)}
 /* текст заказа */
-function line(o){return[o.name+(o.n?` (№${o.n})`:''),o.w,o.fill,o.text,o.note,PIC(o)].filter(Boolean).join(', ')}
+function line(o){return[IM(o),o.w,o.fill,o.text,o.note,PIC(o)].filter(Boolean).join(', ')}
 function PIC(o){return o.pic?'картинку пришлю следом':''}
 function day(v){const[,m,d]=v.split('-');return`${+d} ${months[m-1]}`}
 function today(){const t=new Date();t.setMinutes(t.getMinutes()-t.getTimezoneOffset());return t.toISOString().slice(0,10)}
@@ -141,9 +143,9 @@ const VT={tg:'Telegram',wa:'WhatsApp',max:'MAX',call:'Позвонить'},HI='�
 const chas=()=>{const d=new Date(Date.now()+108e5),h=d.getUTCHours()+d.getUTCMinutes()/60;return h<10?[0,`Ответим сегодня с${NB}10:00`]:h<18.5?[1,`Сейчас отвечаем, до${NB}18:30`]:[0,`Ответим завтра с${NB}10:00`]};
 const chats=(t='',first='')=>{const T=plain(t),q='?text='+encodeURIComponent(T||HI),u={tg:C.tg+q,wa:C.wa+q,max:C.max,call:'tel:'+C.telh};const k=Object.keys(VT).sort((a,b)=>(b===first)-(a===first));return`<div class="chs">${k.map(x=>`<a href="${esc(u[x])}" data-ch="${x}"${x==='call'?'':' target="_blank" rel="noopener"'}${x==='max'&&T?` data-cp="${esc(T)}"`:''}>${IC[x]}<b>${VT[x]}</b></a>`).join('')}</div>`};
 /* окно выбора мессенджера: одно для «торта-облачка», «Спросить» и «Написать нам» */
-const vybor=t=>{const[on,h]=chas();return`<h2 class="h3" tabindex="-1">Есть вопрос? Напишите${NB}нам</h2><p class="shp chas${on?' on':''}"><i></i>${h}</p>${chats(t)}${t?`<p class="shp">${$('#ord:not([hidden])')?'Состав заказа':'Название торта'} уже в${NB}тексте сообщения.</p>`:''}${$('#af,#pf,#ord:not([hidden])')?'':`<p class="shp">Заявка для этого не${NB}нужна. Хотите, чтобы написали${NB}мы? <a class="more" href="/cakemyday-preview/kontakty/#vopros">Оставьте телефон</a></p>`}`};
+const vybor=t=>{const[on,h]=chas();return`<h2 class="h3" tabindex="-1">Есть вопрос? Напишите${NB}нам</h2><p class="shp chas${on?' on':''}"><i></i>${h}</p>${chats(t)}${t?`<p class="shp">${$('#ord:not([hidden])')?'Состав заказа':'Название торта'} уже в${NB}тексте сообщения.</p>`:''}${$('#af,#pf,#ord:not([hidden])')?'':`<p class="shp">Заявка для этого не${NB}нужна. Хотите, чтобы написали${NB}мы? <a class="more" href="/cakemyday-preview/kontakty/#vopros" data-tm>Оставьте телефон</a></p>`}`};
 const tema=()=>{const a=$('[data-ask]');if(a&&a._t)return a._t();const o=$('#ord:not([hidden])');return o?samT(o):''};
-const samT=f=>{const k=f.dataset.zk,c=(f.elements.com?.value||'').trim();if(k==='order')return txt({kind:k,items:load(K,[]),date:vals(f).date,how:vals(f).how,com:c}).replace('Хочу заказать:','Вопрос по заказу:');return k==='photo'?`Здравствуйте! Хочу торт по картинке${f.dataset.g?`, будет ${f.dataset.g}`:''}. ${c}`:c?`Здравствуйте! ${c}`:''};
+const samT=f=>{const k=f.dataset.zk,c=(f.elements.com?.value||'').trim();if(k==='order')return txt({kind:k,items:load(K,[]),date:vals(f).date,how:vals(f).how,com:c}).replace('Хочу заказать:','Вопрос по заказу:');if(k==='ask'&&f._tm)return txt({kind:k,items:[f._tm],com:c});return k==='photo'?`Здравствуйте! Хочу торт по картинке${f.dataset.g?`, будет ${f.dataset.g}`:''}. ${c}`:c?`Здравствуйте! ${c}`:''};
 /* на компьютере окно раскрывается из самого облачка, на телефоне снизу */
 let ox;const obl=$('.obl'),obz=b=>{if(!ox||!ox.classList.contains('on'))return;ox.classList.remove('on');ox.inert=true;obl.setAttribute('aria-expanded','false');if(b)obl.focus({preventScroll:true})};
 const obo=()=>{if(!ox){ox=D.createElement('div');ox.className='obx';ox.setAttribute('role','dialog');ox.setAttribute('aria-label','Написать нам');obl.before(ox);addEventListener('keydown',e=>{if(e.key==='Escape')obz(1)});D.addEventListener('pointerdown',e=>{if(!e.target.closest('.obx,.obl'))obz()})}
@@ -151,6 +153,7 @@ const obo=()=>{if(!ox){ox=D.createElement('div');ox.className='obx';ox.setAttrib
 if(obl&&!calm&&!mob.matches&&!SS.get('cmd-obl'))setTimeout(()=>{if(H.classList.contains('open')||H.classList.contains('sho'))return;SS.set('cmd-obl',1);obl.classList.add('hi');setTimeout(()=>obl.classList.remove('hi'),6e3)},4e3);
 D.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a,button');if(!a)return;
  if('obz'in a.dataset)return obz(1);
+ if('tm'in a.dataset){const j=$('#pdj')&&JSON.parse($('#pdj').textContent);SS.set('cmd-tema',j?{n:j.n,name:j.name,url:j.url,img:j.img,at:Date.now()}:null)}
  const sm=a.dataset.ch&&a.closest('[data-sam]');if(sm){const T=plain(samT(sm.closest('form')).trim()),x=a.dataset.ch;if(x==='max'){if(T)a.dataset.cp=T;else delete a.dataset.cp}else a.href=C[x]+'?text='+encodeURIComponent(T||HI)}
  if(a.dataset.ch)goal('chat',{kuda:a.dataset.ch});else if(a.href&&a.href.startsWith('tel:'))goal('zvonok');
  if(a.dataset.cp)copy(a.dataset.cp).then(r=>r&&toast('Текст скопирован, вставьте его в чат'));
@@ -190,9 +193,9 @@ const show=e=>{const b=e.closest('.fld,.chk,.drp')||e;b.scrollIntoView({block:'c
 const pr=o=>o.price?`${o.from?'от ':o.ap?'примерно ':''}${rub(o.price)}`:'цена по запросу';
 const sumOf=a=>{const s=a.reduce((x,o)=>x+(o.price||0),0);return s?(a.some(o=>o.from||!o.price)?'от ':a.some(o=>o.ap)?'≈'+NB:'')+rub(s):'по запросу'};
 const txt=(p,no,pics)=>{const a=p.items||[];let t='Здравствуйте! '+(no?`Моя заявка № ${no}.\n`:p.kind==='order'?'Хочу заказать:\n':'\n');
- if(p.kind==='order'){a.forEach((o,i)=>{t+=`${a.length>1?i+1+'. ':''}${[o.name+(o.n?` (№${o.n})`:''),o.w,o.fill,o.text,o.note].filter(Boolean).join(', ')}, ${pr(o)}\n${o.url?location.origin+o.url+'\n':''}`});if(a.length>1)t+=`Итого ${sumOf(a).replace('≈'+NB,'примерно ')} без доставки\n`}
+ if(p.kind==='order'){a.forEach((o,i)=>{t+=`${a.length>1?i+1+'. ':''}${[IM(o),o.w,o.fill,o.text,o.note].filter(Boolean).join(', ')}, ${pr(o)}\n${o.url?location.origin+o.url+'\n':''}`});if(a.length>1)t+=`Итого ${sumOf(a).replace('≈'+NB,'примерно ')} без доставки\n`}
  if(p.kind==='photo')t+=`Хочу торт по картинке${p.guests?`, будет ${p.guests}`:''}.\n`;
- if(p.kind==='ask'&&p.com)t+=p.com+'\n';
+ if(p.kind==='ask'){a.forEach(o=>{t+=`Вопрос про ${IM(o)}\n${location.origin+o.url}\n`});if(p.com)t+=p.com+'\n'}
  if(p.date)t+=`Дата: ${day(p.date)}\n`;
  if(p.kind==='order')t+=p.how==='self'?`Самовывоз${p.time?', '+p.time:''}\n`:`Доставка${p.adr?': '+p.adr:''}${p.time?', '+p.time:''}\n`;
  if(p.kind!=='ask'&&p.com)t+=`Комментарий: ${p.com}\n`;
@@ -203,6 +206,7 @@ const txt=(p,no,pics)=>{const a=p.items||[];let t='Здравствуйте! '+(
 const uid=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2,12)}};
 const payload=f=>{const v=vals(f),k=f.dataset.zk,s=load(SR,{}),self=v.how==='self';const p={v:1,kind:k,page:location.pathname,name:v.name,phone:v.phone,via:v.via||'call',com:v.com||'',date:v.date||'',ok:1,sv:C.sog,src:s};
  if(k==='order')Object.assign(p,{items:load(K,[]).map(({n,name,url,w,g,fill,text,note,price,from,ap,pic})=>({n,name,url,w,g,fill,text,note,price,from,ap,pic})),how:self?'self':'dost',time:(self?v.time2:v.time)||'',adr:self?'':v.adr||''});
+ if(k==='ask'&&f._tm)p.items=[f._tm];
  if(k==='photo')Object.assign(p,{guests:plain(f.dataset.g||''),est:plain($('[data-o=p]',f)?.textContent||'')});return p};
 const post=async(f,p)=>{const L=PL(f),key=JSON.stringify(p)+L.map(x=>x.b.size).join();if(!f._u||f._u.key!==key)f._u={key,id:uid()}; // повтор той же заявки второй раз не запишется
  const rano=1600-performance.now();if(rano>0)await new Promise(r=>setTimeout(r,rano)); // сервер не берёт заявки, отправленные мгновенно: так делают роботы. Быстрого человека придержим сами
@@ -215,10 +219,10 @@ const fail=(f,p,c)=>{const[h,t]=WHY[c]||['Заявка не отправилас
  e.innerHTML=`<b>${h}</b><p>${t} Или отправьте готовый текст в${NB}чат:</p>${chats(txt(p,'',PL(f).length),p.via)}<button class="more" type="button" data-cp="${esc(txt(p,'',PL(f).length))}">Скопировать текст</button>`;$('.snd span',f).textContent='Попробовать ещё раз';e.scrollIntoView({block:'nearest',behavior:smooth});goal('zayavka_oshibka',{kod:c})};
 const HOW={msg:'напишем вам на',call:'позвоним вам на'};
 const okHtml=(p,r)=>{const T=txt(p,r.no,p.pn&&!r.pic),a=p.items||[],late=!r.sent.length;return`<div class="zok"><span class="zoi">${IC.ok}</span><h2 class="h2" tabindex="-1">Заявка <span class="nbr">№${NB}${esc(r.no)}</span> принята</h2>
-<p class="zop">${esc(p.name)}, ${HOW[p.via]||HOW.call} ${esc(p.phone).replace(/ /g,NB)}. Работаем каждый день с${NB}10:00 до${NB}18:30.</p>${r.picbad?`<p class="warn">${r.picbad>1?'Картинки не загрузились':'Картинка не загрузилась'}, пришлите ${r.picbad>1?'их':'её'}, пожалуйста, в${NB}чат.</p>`:''}
+<p class="zop">${esc(p.name)}, ${HOW[p.via]||HOW.call} <span class="nbr">${esc(p.phone)}</span>. Работаем каждый день с${NB}10:00 до${NB}18:30.</p>${r.picbad?`<p class="warn">${r.picbad>1?'Картинки не загрузились':'Картинка не загрузилась'}, пришлите ${r.picbad>1?'их':'её'}, пожалуйста, в${NB}чат.</p>`:''}
 <ol class="zon"><li>Проверим дату и${NB}назовём точную цену</li><li>Согласуем детали и${NB}оплату</li><li>Испечём и${NB}привезём, по${NB}просьбе пришлём снимок до${NB}отправки</li></ol>
 <div class="zoc"><b>${late?'Напишите нам, чтобы ускорить ответ':'Есть вопрос? Напишите сами'}</b><p>Откроется чат, номер заявки уже в${NB}тексте.</p>${chats(T,p.via)}</div>
-${a.length?`<details class="zod"><summary>Что в${NB}заявке</summary><ul>${a.map(o=>`<li><b>${esc(o.name)}</b> ${esc([o.w,o.fill,o.text,o.note].filter(Boolean).join(', '))}<span>${pr(o)}</span></li>`).join('')}</ul><p>${[p.date&&day(p.date),p.how==='self'?'самовывоз':'доставка'+(p.adr?': '+esc(p.adr):''),esc(p.time||'')].filter(Boolean).join(', ')}</p></details>`:''}${r.demo||''}</div>`};
+${a.length?`<details class="zod"><summary>Что в${NB}заявке</summary><ul>${a.map(o=>`<li><b>${esc(IM(o))}</b> ${esc([o.w,o.fill,o.text,o.note].filter(Boolean).join(', '))}${p.kind==='order'?`<span>${pr(o)}</span>`:''}</li>`).join('')}</ul><p>${[p.date&&day(p.date),p.kind!=='order'?'':p.how==='self'?'самовывоз':'доставка'+(p.adr?': '+esc(p.adr):''),esc(p.time||'')].filter(Boolean).join(', ')}</p></details>`:''}${r.demo||''}</div>`};
 const send=async f=>{if(f.dataset.busy)return;const b=check(f);if(b.length){show(b[0]);return}const p=payload(f),s=$('.snd',f),l=$('span',s);p.pn=PL(f).length;const was=l.dataset.t||(l.dataset.t=l.textContent);$('.zfl',f)?.remove();f.dataset.busy=1;s.classList.add('wait');s.setAttribute('aria-disabled','true');l.textContent=p.pn?'Отправляем картинки…':'Отправляем…';
  const{pn,...body}=p,r=await post(f,body);delete f.dataset.busy;s.classList.remove('wait');s.removeAttribute('aria-disabled');l.textContent=was;
  if(!r.ok){if(r.error==='fields'){(r.fields||[]).forEach(n=>f.elements[n]&&bad(f.elements[n],n==='phone'?'Проверьте номер':n==='name'?'Напишите имя':'Отметьте согласие'));const e=f.elements[(r.fields||[])[0]];if(e){show(e);return}}fail(f,p,r.error);return}
@@ -232,6 +236,9 @@ $$('form[data-zk]').forEach(f=>{f.addEventListener('submit',e=>{e.preventDefault
  /* имя, телефон и любимый мессенджер вводят один раз */
  const v=load(F,{}),E=f.elements;['name','phone','via'].forEach(k=>{if(v[k]&&E[k])E[k].value=v[k]});$$('input[type=date]',f).forEach(d=>{d.min=today();if(!d.classList.contains('inp'))return;const t=()=>d.classList.toggle('mt',!d.value);d.addEventListener('input',t);d.addEventListener('change',t);t()});
  f.addEventListener('change',e=>{if(['name','phone','via'].includes(e.target.name))save(F,{...load(F,{}),[e.target.name]:e.target.value})})});
+
+/* вопрос со страницы торта: видно, о каком торте речь, и его номер уйдёт вместе с вопросом */
+$$('#af').forEach(f=>{const t=SS.get('cmd-tema');SS.set('cmd-tema',null);if(!t||!t.n||Date.now()-t.at>6e5)return;const e=D.createElement('div'),c=f.elements.com,ph=c.placeholder;f._tm={n:t.n,name:t.name,url:t.url};e.className='tmk';e.innerHTML=`<img src="${esc(t.img)}" alt="" width="64" height="64"><p>Ваш вопрос про<b>${esc(IM(t))}</b></p><button type="button" aria-label="Убрать торт из вопроса">${IC.x}</button>`;c.placeholder='Успеете к субботе? Можно без орехов?';c.closest('.fld').before(e);const h=$('h2',f),l=$('span',c.closest('.fld')),zp=$('.zp',f),h0=h.innerHTML,l0=l.innerHTML;h.textContent='Спросите про этот торт';l.textContent='Ваш вопрос';if(zp)zp.hidden=true;if(location.hash==='#vopros')addEventListener('load',()=>f.scrollIntoView({block:'start',behavior:'instant'}));$('button',e).onclick=()=>{f._tm=null;c.placeholder=ph;h.innerHTML=h0;l.innerHTML=l0;if(zp)zp.hidden=false;e.remove();c.focus({preventScroll:true})}});
 
 /* торт по картинке: контакты появляются, когда выбрана картинка или нажато «Узнать точную цену» */
 $$('#pf').forEach(f=>{const n=$('[data-next]',f),z=$('.zf2',f);const op=()=>{if(!z.hidden)return;z.hidden=false;n.hidden=true;f.classList.add('go')};f.addEventListener('pics',()=>{if(PL(f).length)op()});
@@ -250,7 +257,7 @@ if(ord){const list=$('[data-list]',ord),empty=$('[data-empty]'),E=ord.elements,W
  const setDate=v=>{other(v);const r=$$('[name=date]',ord).find(i=>i.value===v);if(r)r.checked=true};
  od.addEventListener('change',()=>{if(od.value&&od.value>=ds[0]){setDate(od.value);go()}});od.addEventListener('click',()=>{try{od.showPicker()}catch(e){}});
  const go=()=>{if(!zd.hidden)return;const a=load(K,[]);empty.hidden=!!a.length;ord.hidden=!a.length;$('.obh')?.removeAttribute('hidden');
-  list.innerHTML=a.map(o=>`<li class="oi"><span class="th">${o.img?`<img src="${esc(o.img)}" alt=""${o.c?' class="c"':''}>`:''}</span><div>${o.url?`<a href="${esc(o.url)}">${esc(o.name)}</a>`:`<b>${esc(o.name)}</b>`}<p>${esc([o.w&&o.g?`${o.w} на ${o.g}`:o.w,o.fill,o.text,o.note,o.pic?'своя картинка':''].filter(Boolean).join(', '))}</p></div><div class="r">${pr(o)}<br><button type="button" data-del="${esc(o.id)}" aria-label="Убрать: ${esc(o.name)}">Убрать</button></div></li>`).join('');
+  list.innerHTML=a.map(o=>`<li class="oi"><span class="th">${o.img?`<img src="${esc(o.img)}" alt=""${o.c?' class="c"':''}>`:''}</span><div>${o.n?`<span class="nmr">${NO(o)}</span>`:''}${o.url?`<a href="${esc(o.url)}">${esc(o.name)}</a>`:`<b>${esc(o.name)}</b>`}<p>${esc([o.w&&o.g?`${o.w} на ${o.g}`:o.w,o.fill,o.text,o.note,o.pic?'своя картинка':''].filter(Boolean).join(', '))}</p></div><div class="r">${pr(o)}<br><button type="button" data-del="${esc(o.id)}" aria-label="Убрать: ${esc(o.name)}">Убрать</button></div></li>`).join('');
   $$('[data-osum]',ord).forEach(e=>e.textContent=sumOf(a));$$('[data-ocnt]',ord).forEach(e=>e.textContent=a.length+NB+pl(a.length,['позиция','позиции','позиций']));
   const v=vals(ord),self=v.how==='self';$$('[data-dl]',ord).forEach(e=>e.hidden=self);$$('[data-sf]',ord).forEach(e=>e.hidden=!self);
   const hr=$('[data-dh]',ord),ht=hurry(v.date,lead(a));hr.hidden=!ht;hr.textContent=ht;$('[data-pcs]',ord).classList.toggle('ask',a.some(o=>o.pic)&&!PL(ord).length);
@@ -268,7 +275,7 @@ if(ord){const list=$('[data-list]',ord),empty=$('[data-empty]'),E=ord.elements,W
  if(load(K,[]).length){SS.set('cmd-done',null);go()}else if(!ordDone())go()}
 
 /* ---- добавили торт: сразу видно, что в заказе и куда дальше ---- */
-function added(o){goal('v_zakaz');const n=load(K,[]).length,h=`<div class="adh">${o.img?`<img src="${esc(o.img)}" alt="" width="88" height="88"${o.c?' class="c"':''}>`:''}<div><h2 class="h3">Добавлено в${NB}заказ</h2><p>${esc([o.name,o.w].filter(Boolean).join(', '))}</p></div></div><a class="btn" href="/cakemyday-preview/zakaz/">Оформить${n>1?`, ${n}${NB}${pl(n,['позиция','позиции','позиций'])}`:' заказ'}</a><button class="btn o" type="button" data-x>Выбрать ещё</button>`;
+function added(o){goal('v_zakaz');const n=load(K,[]).length,h=`<div class="adh">${o.img?`<img src="${esc(o.img)}" alt="" width="88" height="88"${o.c?' class="c"':''}>`:''}<div><h2 class="h3">Добавлено в${NB}заказ</h2><p>${esc([IM(o),o.w].filter(Boolean).join(', '))}</p></div></div><a class="btn" href="/cakemyday-preview/zakaz/">Оформить${n>1?`, ${n}${NB}${pl(n,['позиция','позиции','позиций'])}`:' заказ'}</a><button class="btn o" type="button" data-x>Выбрать ещё</button>`;
  if(mob.matches&&MODAL){sheet(h,'ad');return}let e=$('.adc');if(!e){e=D.createElement('div');e.className='adc';e.setAttribute('role','status');D.body.append(e);e.addEventListener('click',x=>x.target.closest('[data-x]')&&e.classList.remove('on'))}e.innerHTML=h;requestAnimationFrame(()=>e.classList.add('on'));clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),9000)}
 
 /* ---- фото торта: листаются пальцем, рядом маленькие ---- */
