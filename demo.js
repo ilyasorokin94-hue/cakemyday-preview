@@ -14,7 +14,7 @@ window.CMD_DEMO=async(p,L)=>{
  if(/[?&]sboy/.test(location.search))return{ok:false,error:'server'};
  const d=new Date(),dd=x=>String(x).padStart(2,'0');let n=7;try{n=+(sessionStorage.getItem('cmd-n')||6)+1;sessionStorage.setItem('cmd-n',n)}catch(x){}
  const no=dd(d.getDate())+dd(d.getMonth()+1)+'-'+dd(n),a=p.items||[],o=[];
- o.push({order:'🎂',photo:'📷',ask:'💬'}[p.kind]+` <b>${{order:'Заказ',photo:'Торт по фото',ask:'Вопрос'}[p.kind]} № ${no}</b>`,'👤 '+e(p.name),'📞 +'+p.phone.replace(/\D/g,''),`Ответить: <b>${{tg:'Telegram',wa:'WhatsApp',max:'MAX',call:'звонок'}[p.via]}</b>`);
+ o.push({order:'🎂',photo:'📷',ask:'💬'}[p.kind]+` <b>${{order:'Заказ',photo:'Торт по фото',ask:'Вопрос'}[p.kind]} № ${no}</b>`,'👤 '+e(p.name),'📞 +'+p.phone.replace(/\D/g,''),`Ответить: <b>${p.via==='msg'?'сообщением':'звонком'}</b>`);
  if(a.length){o.push('');a.forEach((i,k)=>{o.push((a.length>1?k+1+'. ':'')+(i.url?`<a href="${e(i.url)}">${e(i.name)}</a>`:`<b>${e(i.name)}</b>`)+(i.n?` (№${i.n})`:''));const x=[(i.w||'')+(i.w&&i.g?` на ${i.g}`:''),i.fill,i.text,i.note].filter(Boolean);if(x.length)o.push(e(x.join(', ')));o.push(cena(i))});if(a.length>1)o.push(`<b>Итого ${itogo(a)}</b> без доставки`)}
  if(p.kind==='photo'){o.push('');if(p.guests)o.push('👥 '+e(p.guests));if(p.est)o.push('На сайте показали: '+e(p.est))}
  o.push('');
@@ -22,6 +22,6 @@ window.CMD_DEMO=async(p,L)=>{
  if(p.kind==='order')o.push(p.how==='self'?'🏠 Самовывоз'+(p.time?', '+e(p.time):''):'🚚 Доставка'+(p.adr?': '+e(p.adr):', адрес не указан')+(p.time?', '+e(p.time):''));
  if(p.com)o.push('✏️ '+e(p.com));if(L.length)o.push('📎 Картинок: '+L.length);
  o.push('',`<i>Откуда: ${e(otkuda(p.src||{}))}</i>`);
- const k=['Telegram','WhatsApp'];if(p.via!=='tg')k.reverse();
+ const k=['Telegram','WhatsApp'];if(p.via!=='msg')k.reverse();
  return{ok:true,no,sent:['tg'],pic:L.length,picbad:0,demo:`<div class="tgc"><header>Cake My Day · Заявки <i>${dd(d.getHours())}:${dd(d.getMinutes())}</i></header><div class="tgm">${t.filter(Boolean).length?`<div class="tgp">${t.filter(Boolean).map(x=>`<img src="${x}" alt="">`).join('')}</div>`:''}${o.join('\n')}</div><div class="tgk"><span>${k[0]}</span><span>${k[1]}</span></div><p class="tgn">Проба: заявка никуда не ушла. Так её увидит менеджер в${NB}Telegram.</p></div>`}};
 })();
